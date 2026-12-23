@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-viewer-font="anthropic"><head><!-- frame-runtime --><!-- /frame-runtime -->
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family tree</title>
+<title>Family Tree</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .ro .edit{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>artifact-sync,artifact-local{display:contents}</style></head>
+</head>
 <body>
 
 <style>
@@ -50,10 +50,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
   <div class="tools">
     <div class="find"><input id="q" type="search" placeholder="Find a person" aria-label="Find a person" autocomplete="off"><div class="res" id="res" hidden=""></div></div>
     <button class="btn edit" id="addBtn" type="button">+ Add person</button>
-    <button class="btn edit" id="linkBtn" type="button">Copy link</button>
     <button class="btn" id="moreBtn" type="button">Settings &amp; backup</button>
   </div>
 </div></header>
+<style>.unpub{background:light-dark(#fff4d6,#3a2f12);color:light-dark(#5a4100,#ffe3a1);border-bottom:1px solid light-dark(#efd48a,#5c4a1d);padding:12px max(5vw,16px)}.unpub .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.unpub p{margin:0;flex:1 1 320px}</style>
+<div class="unpub" id="unpub" hidden><div class="wrap"><p><b>You have unpublished changes.</b> They exist only in this browser. Download data.json and upload it to the GitHub repository to publish them for everyone.</p><button class="btn pri" type="button" id="upDl">Download data.json</button><button class="btn" type="button" id="upDis">Discard changes</button></div></div>
 
 <style>
 #treeView .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px) 10px}
@@ -158,27 +159,23 @@ legend{font-weight:700;padding:0 6px}
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" hidden=""></div>
 
-<script type="application/json" id="data">{"title":"Family tree","sample":false,"savedAt":1797872468511,"people":[{"id":"p04kclm4","surname":"Egan","birthSurname":"","sex":"M","born":{"date":"8th September 1960","place":"Ludlow"},"died":{"date":"","place":""},"deceased":false,"occupation":"Mining engineer","notes":"Chief blagger","photo":"","parents":[],"first":"James","middle":"Lewis"},{"id":"p92nzm5c","surname":"Egan","birthSurname":"Cooper","sex":"F","born":{"date":"29th January 1966","place":"Leeds"},"died":{"date":"","place":""},"deceased":false,"occupation":"Maths teacher","notes":"","photo":"","parents":[],"first":"Ann Marie","middle":""},{"id":"pdn4dcd5","surname":"Egan","birthSurname":"","sex":"M","born":{"date":"4th December 1993","place":"Mansfield"},"died":{"date":"","place":""},"deceased":false,"occupation":"Guitarist","notes":"","photo":"","parents":["p04kclm4","p92nzm5c"],"first":"Joseph","middle":"Lloyd"},{"id":"pgk72qpp","surname":"Davidson","birthSurname":"","sex":"","born":{"date":"28th April 1993","place":""},"died":{"date":"","place":""},"deceased":false,"occupation":"","notes":"","photo":"","parents":[],"first":"Jessica","middle":"Sarah"},{"id":"pxebkh8p","surname":"Egan","birthSurname":"","sex":"","born":{"date":"15th December 1995","place":"Mansfield"},"died":{"date":"","place":""},"deceased":false,"occupation":"Applied mathematician","notes":"","photo":"","parents":["p04kclm4","p92nzm5c"],"first":"Charles","middle":"Peter"},{"id":"pegx1mhw","surname":"Davidson Egan","birthSurname":"","sex":"","born":{"date":"15th February 2024","place":"Nottingham"},"died":{"date":"","place":""},"deceased":false,"occupation":"Toe tapper","notes":"","photo":"","parents":["pgk72qpp","pdn4dcd5"],"first":"Isaac","middle":"Elijah"},{"id":"pqddwd5q","surname":"Davidson Egan","birthSurname":"","sex":"F","born":{"date":"28th June 2026","place":"Nottingham"},"died":{"date":"","place":""},"deceased":false,"occupation":"Wriggler","notes":"","photo":"","parents":["pgk72qpp","pdn4dcd5"],"first":"Theodora","middle":"Lyse"}],"unions":[{"a":"pgk72qpp","b":"pdn4dcd5","date":"","place":"","ended":false},{"a":"p92nzm5c","b":"p04kclm4","date":"December 22nd 1990","place":"Harrogate","ended":false}]}</script>
 
 <script data-own="">
 {
-/* ---------- capture the pristine document before anything renders ---------- */
-const SRC=document.documentElement.cloneNode(true);
-SRC.removeAttribute('data-theme');SRC.removeAttribute('style');
-SRC.querySelectorAll('script').forEach(s=>{if(!s.hasAttribute('data-own')&&s.id!=='data')s.remove()});
-
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=JSON.parse($('#data').textContent);
+let D={title:'Family tree',people:[],unions:[]},PUB=null,LOADED=false;
 let RO=false;
 
-const artP=(window.claude&&claude.use)?claude.use('artifact').catch(()=>null):Promise.resolve(null);
-const dlP=(window.claude&&claude.use)?claude.use('downloads').catch(()=>null):Promise.resolve(null);
 
-/* local copy when the page cannot save itself (e.g. opened as a downloaded file) */
-try{const l=JSON.parse(localStorage.getItem('ft-local')||'null');if(l&&l.savedAt>(D.savedAt||0)&&!(window.claude&&claude.use))D=l}catch(e){}
 function norm(){D.people=D.people||[];D.unions=D.unions||[];for(const p of D.people){if(p.first==null){const g=String(p.given||'').trim().split(/\s+/).filter(Boolean);p.first=g.shift()||'';p.middle=g.join(' ')}p.middle=p.middle||'';delete p.given;p.parents=(p.parents||[]).filter(Boolean);p.born=p.born||{date:'',place:''};p.died=p.died||{date:'',place:''}}}
 norm();
+/* editing happens in this browser only, then data.json is downloaded and uploaded to GitHub */
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let EDIT=LS.get('ft-editor')==='1';
+function setEdit(on){EDIT=on;LS.set('ft-editor',on?'1':null);document.body.classList.toggle('ro',!on);banner()}
+document.body.classList.toggle('ro',!EDIT);
+const draft=()=>{try{return JSON.parse(LS.get('ft-draft')||'null')}catch(e){return null}};
 
 /* ---------- helpers ---------- */
 const by=()=>Object.fromEntries(D.people.map(p=>[p.id,p]));
@@ -202,19 +199,13 @@ const href=p=>'#person-'+p.id;
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
 
 /* ---------- saving ---------- */
-function buildDoc(){const c=SRC.cloneNode(true);c.querySelector('#data').textContent=JSON.stringify(D).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n'+c.outerHTML}
-async function persist(){
-  D.savedAt=Date.now();BY=by();route();
-  const art=await artP;
-  if(!art){try{localStorage.setItem('ft-local',JSON.stringify(D))}catch(e){}toast('Saved in this browser only. Use Settings & backup to export a copy.',4200);return}
-  try{sessionStorage.setItem('ft-hash',JSON.stringify({h:location.hash,t:Date.now()}))}catch(e){}
-  toast('Saving…',8000);
-  try{await art.publish(buildDoc())}catch(e){
-    const c=String(e&&(e.code||e.name||e.message)||e);
-    if(/conflict/i.test(c))toast('Someone else saved at the same moment, so the page reloaded with their version.',4500);
-    else if(/not_writer|not_granted/i.test(c)){RO=true;document.body.classList.add('ro');toast('You can view this tree but not edit it.',4500)}
-    else toast('Could not save: '+c,5000)}
+function persist(){
+  D.savedAt=Date.now();BY=by();LS.set('ft-draft',JSON.stringify(D));route();banner();
+  toast('Saved in this browser. Download data.json and upload it to GitHub to publish.',4200);
 }
+function banner(){const d=draft(),b=$('#unpub');b.hidden=!(EDIT&&d);}
+function discard(){LS.set('ft-draft',null);if(PUB){D=JSON.parse(JSON.stringify(PUB));norm();}route();banner();toast('Unpublished changes discarded.')}
+function downloadData(){save('data.json',JSON.stringify(D,null,1),'application/json')}
 
 /* ---------- tree layout ---------- */
 const CW=164,CH=62,UG=18,SG=40,RG=86;
@@ -401,27 +392,26 @@ async function shrink(file){const url=URL.createObjectURL(file);try{const img=aw
 /* ---------- settings & backup ---------- */
 function openSettings(){const dlg=$('#dlg');
   dlg.innerHTML=`<form id="sf"><div class="dh"><h2>Settings &amp; backup</h2></div><div class="db">
+   <fieldset><legend>Editing</legend><p class="note" style="margin:0">${EDIT?'Editing is on in this browser. Changes stay here until you download data.json and upload it to GitHub.':'Editing is off. Turn it on to add or change people in this browser.'}</p><div><button class="btn${EDIT?'':' pri'}" type="button" id="edTog">${EDIT?'Turn editing off':'Turn on editing in this browser'}</button></div></fieldset>
    <label class="edit">Title of the tree<input type="text" name="title" value="${esc(D.title)}"></label>
-   <fieldset><legend>Keep a copy</legend><p class="note" style="margin:0">A backup file holds every person, photo and link. Keep one somewhere safe now and then.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="exJson">Download data (.json)</button><button class="btn" type="button" id="exHtml">Download whole page (.html)</button><button class="btn" type="button" id="cpJson">Copy data</button></div></fieldset>
+   <fieldset><legend>Keep a copy</legend><p class="note" style="margin:0">data.json holds every person, photo and link. To publish edits, upload it to the GitHub repository in place of the old one.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="exJson">Download data.json</button><button class="btn" type="button" id="cpJson">Copy data</button></div></fieldset>
    <fieldset class="edit"><legend>Restore or start again</legend>
     <div style="display:flex;flex-wrap:wrap;gap:8px"><label class="btn" style="display:inline-flex">Import a .json backup<input type="file" accept=".json,application/json" id="imIn" hidden></label><button class="btn danger" type="button" id="wipe">Start an empty tree</button></div><p class="note" id="sMsg" style="margin:0"></p></fieldset>
   </div><div class="df"><button class="btn" type="button" id="cancel">Close</button><button class="btn pri edit" type="submit">Save title</button></div></form>`;
   dlg.showModal();
   $('#cancel').onclick=()=>dlg.close();
   $('#sf').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('title').trim();if(t&&t!==D.title){D.title=t;dlg.close();persist()}else dlg.close()};
-  const stamp=new Date().toLocaleDateString('en-CA');
-  $('#exJson').onclick=()=>save(`family-tree-${stamp}.json`,JSON.stringify(D,null,1),'application/json');
-  $('#exHtml').onclick=()=>save(`family-tree-${stamp}.html`,buildDoc(),'text/html');
-  $('#cpJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D));toast('Data copied. Paste it into a text file to keep it.')}catch(e){toast('Copying was blocked here; try a download instead.')}};
+    $('#exJson').onclick=downloadData;
+  $('#edTog').onclick=()=>{setEdit(!EDIT);dlg.close();toast(EDIT?'Editing is on in this browser.':'Editing is off.')};
+    $('#cpJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D));toast('Data copied. Paste it into data.json on GitHub to publish.')}catch(e){toast('Copying was blocked here; try a download instead.')}};
   $('#imIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const n=JSON.parse(await file.text());if(!Array.isArray(n.people))throw 0;
       n.people.forEach(p=>{p.id=String(p.id);if(!photoOk(p.photo))p.photo=''});D={title:n.title||'Family tree',people:n.people,unions:Array.isArray(n.unions)?n.unions:[],sample:false};norm();dlg.close();location.hash='tree';persist()}
     catch(err){$('#sMsg').textContent='That file is not a family tree backup from this page.'}};
   $('#wipe').onclick=()=>{const m=$('#sMsg');if(m.dataset.armed){D={title:'My family tree',people:[],unions:[],sample:false};dlg.close();location.hash='tree';persist()}else{m.dataset.armed=1;m.textContent='This removes everyone. Download a backup first if you might want them. Press "Start an empty tree" again to confirm.'}};
 }
-async function save(filename,text,type){const dl=await dlP;
-  if(dl){try{await dl.save({filename,data:new Blob([text],{type})});return}catch(e){toast('Download cancelled or blocked.');return}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=filename;document.body.append(a);a.click();a.remove();toast('Download started (if your browser allows it here).')}catch(e){toast('Downloads are blocked here; use Copy data.')}}
+function save(filename,text,type){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+filename+'. If your browser renamed it, rename it back to '+filename+' before uploading.',5000)}catch(e){toast('Download blocked; use Copy data instead.')}}
 
 /* ---------- routing & events ---------- */
 function route(){
@@ -432,6 +422,7 @@ function route(){
   $('#sampleNote').textContent=D.sample?'Sample family: edit them or start empty from Settings & backup.':'';
   const h=location.hash.slice(1),m=h.match(/^person-(.+)$/);
   $('#treeView').hidden=!!m;$('#personView').hidden=!m;
+  if(!LOADED){$('#canvas').innerHTML='<div class="empty" style="position:static;padding:60px"><p class="note">Loading the family…</p></div>';return}
   if(m){drawPerson(m[1]);}else{drawTree();drawIndex()}
 }
 let lastHash=location.hash;
@@ -452,8 +443,6 @@ document.addEventListener('click',e=>{
 });
 $('#addBtn').onclick=()=>openEdit(null);
 $('#moreBtn').onclick=openSettings;
-const LINK='https://claude.ai/artifact/3vaHXC5XXMEfhbbsZBLx2C';
-$('#linkBtn').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Link copied. Paste it into a message or email.')}catch(e){const dlg=$('#dlg');dlg.innerHTML=`<div class="dh"><h2>Link to this tree</h2></div><div class="db"><p class="note" style="margin:0">Copying was blocked here. Select the link and copy it yourself.</p><input type="text" id="linkIn" readonly value="${LINK}"></div><div class="df"><button class="btn pri" type="button" id="cancel">Done</button></div>`;dlg.showModal();$('#cancel').onclick=()=>dlg.close();const i=$('#linkIn');i.focus();i.select()}};
 $('#zIn').onclick=()=>zoomBy(1.2);$('#zOut').onclick=()=>zoomBy(1/1.2);$('#zFit').onclick=fit;
 const q=$('#q'),res=$('#res');
 q.oninput=()=>{const t=q.value.trim().toLowerCase();highlight();
@@ -471,11 +460,19 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))res.hi
  const end=()=>{st=null;vp.classList.remove('drag')};vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
  vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)}},{passive:false});}
 
-/* restore the view after a save reloads the page */
-try{const s=JSON.parse(sessionStorage.getItem('ft-hash')||'null');if(s&&!location.hash&&Date.now()-s.t<60000&&s.h)history.replaceState(null,'',s.h);sessionStorage.removeItem('ft-hash')}catch(e){}
 lastHash=location.hash;
 route();
-/* viewers: hide editing and the share link */
-((window.claude&&claude.use)?claude.use('user').catch(()=>null):Promise.resolve(null)).then(async u=>{if(!u)return;let ok=null,own=false;try{own=!!(await u.isOwner());ok=await u.canEdit()}catch(e){}if(ok===false&&!own){RO=true;document.body.classList.add('ro')}});
+$('#upDl').onclick=downloadData;$('#upDis').onclick=discard;
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(pub=>{
+  PUB=pub;D=JSON.parse(JSON.stringify(pub));
+  const d=draft();
+  if(d&&EDIT&&(d.savedAt||0)>(pub.savedAt||0))D=d;          /* keep this browser's unpublished edits */
+  else if(d&&(d.savedAt||0)<=(pub.savedAt||0))LS.set('ft-draft',null); /* already published */
+  norm();LOADED=true;route();banner();
+}).catch(()=>{LOADED=true;D={title:'Family tree',people:[],unions:[]};
+  $('#treeView').hidden=false;$('#personView').hidden=true;
+  $('#canvas').innerHTML='';$('#vp').insertAdjacentHTML('afterbegin','<div class="empty" style="z-index:2;background:var(--paper)"><div><h2>The family data could not be loaded</h2><p class="note">This page reads data.json from the same folder. Check data.json is uploaded next to index.html in the repository. If you opened this file from your computer, choose your data.json here:</p><label class="btn" style="display:inline-flex">Choose data.json<input type="file" accept=".json,application/json" id="ldIn" hidden></label></div></div>');
+  $('#ldIn').onchange=async e=>{try{PUB=JSON.parse(await e.target.files[0].text());D=JSON.parse(JSON.stringify(PUB));norm();document.querySelector('#vp>.empty').remove();route()}catch(err){toast('That file is not a family tree data.json.')}};
+});
 }
 </script></body></html>
