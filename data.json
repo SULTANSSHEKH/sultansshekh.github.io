@@ -1,0 +1,182 @@
+{
+ "title": "Family tree",
+ "sample": false,
+ "savedAt": 1797872468511,
+ "people": [
+  {
+   "id": "p04kclm4",
+   "surname": "Egan",
+   "birthSurname": "",
+   "sex": "M",
+   "born": {
+    "date": "8th September 1960",
+    "place": "Ludlow"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Mining engineer",
+   "notes": "Chief blagger",
+   "photo": "",
+   "parents": [],
+   "first": "James",
+   "middle": "Lewis"
+  },
+  {
+   "id": "p92nzm5c",
+   "surname": "Egan",
+   "birthSurname": "Cooper",
+   "sex": "F",
+   "born": {
+    "date": "29th January 1966",
+    "place": "Leeds"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Maths teacher",
+   "notes": "",
+   "photo": "",
+   "parents": [],
+   "first": "Ann Marie",
+   "middle": ""
+  },
+  {
+   "id": "pdn4dcd5",
+   "surname": "Egan",
+   "birthSurname": "",
+   "sex": "M",
+   "born": {
+    "date": "4th December 1993",
+    "place": "Mansfield"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Guitarist",
+   "notes": "",
+   "photo": "",
+   "parents": [
+    "p04kclm4",
+    "p92nzm5c"
+   ],
+   "first": "Joseph",
+   "middle": "Lloyd"
+  },
+  {
+   "id": "pgk72qpp",
+   "surname": "Davidson",
+   "birthSurname": "",
+   "sex": "",
+   "born": {
+    "date": "28th April 1993",
+    "place": ""
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "",
+   "notes": "",
+   "photo": "",
+   "parents": [],
+   "first": "Jessica",
+   "middle": "Sarah"
+  },
+  {
+   "id": "pxebkh8p",
+   "surname": "Egan",
+   "birthSurname": "",
+   "sex": "",
+   "born": {
+    "date": "15th December 1995",
+    "place": "Mansfield"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Applied mathematician",
+   "notes": "",
+   "photo": "",
+   "parents": [
+    "p04kclm4",
+    "p92nzm5c"
+   ],
+   "first": "Charles",
+   "middle": "Peter"
+  },
+  {
+   "id": "pegx1mhw",
+   "surname": "Davidson Egan",
+   "birthSurname": "",
+   "sex": "",
+   "born": {
+    "date": "15th February 2024",
+    "place": "Nottingham"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Toe tapper",
+   "notes": "",
+   "photo": "",
+   "parents": [
+    "pgk72qpp",
+    "pdn4dcd5"
+   ],
+   "first": "Isaac",
+   "middle": "Elijah"
+  },
+  {
+   "id": "pqddwd5q",
+   "surname": "Davidson Egan",
+   "birthSurname": "",
+   "sex": "F",
+   "born": {
+    "date": "28th June 2026",
+    "place": "Nottingham"
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "deceased": false,
+   "occupation": "Wriggler",
+   "notes": "",
+   "photo": "",
+   "parents": [
+    "pgk72qpp",
+    "pdn4dcd5"
+   ],
+   "first": "Theodora",
+   "middle": "Lyse"
+  }
+ ],
+ "unions": [
+  {
+   "a": "pgk72qpp",
+   "b": "pdn4dcd5",
+   "date": "",
+   "place": "",
+   "ended": false
+  },
+  {
+   "a": "p92nzm5c",
+   "b": "p04kclm4",
+   "date": "December 22nd 1990",
+   "place": "Harrogate",
+   "ended": false
+  }
+ ]
+}
