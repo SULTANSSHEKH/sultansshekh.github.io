@@ -203,9 +203,9 @@ function persist(){
   D.savedAt=Date.now();BY=by();LS.set('ft-draft',JSON.stringify(D));route();banner();
   toast('Saved in this browser. Download data.json and upload it to GitHub to publish.',4200);
 }
-function banner(){const d=draft(),b=$('#unpub');b.hidden=!(EDIT&&d);}
+function banner(){const d=draft(),b=$('#unpub'),dl=+LS.get('ft-dl')||0;b.hidden=!(EDIT&&d&&(d.savedAt||0)>dl);}
 function discard(){LS.set('ft-draft',null);if(PUB){D=JSON.parse(JSON.stringify(PUB));norm();}route();banner();toast('Unpublished changes discarded.')}
-function downloadData(){save('data.json',JSON.stringify(D,null,1),'application/json')}
+function downloadData(){save('data.json',JSON.stringify(D,null,1),'application/json');LS.set('ft-dl',String(D.savedAt||0));banner()}
 
 /* ---------- tree layout ---------- */
 const CW=164,CH=62,UG=18,SG=40,RG=86;
@@ -404,7 +404,7 @@ function openSettings(){const dlg=$('#dlg');
   $('#sf').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('title').trim();if(t&&t!==D.title){D.title=t;dlg.close();persist()}else dlg.close()};
     $('#exJson').onclick=downloadData;
   $('#edTog').onclick=()=>{setEdit(!EDIT);dlg.close();toast(EDIT?'Editing is on in this browser.':'Editing is off.')};
-    $('#cpJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D));toast('Data copied. Paste it into data.json on GitHub to publish.')}catch(e){toast('Copying was blocked here; try a download instead.')}};
+    $('#cpJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D));LS.set('ft-dl',String(D.savedAt||0));banner();toast('Data copied. Paste it into data.json on GitHub to publish.')}catch(e){toast('Copying was blocked here; try a download instead.')}};
   $('#imIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const n=JSON.parse(await file.text());if(!Array.isArray(n.people))throw 0;
       n.people.forEach(p=>{p.id=String(p.id);if(!photoOk(p.photo))p.photo=''});D={title:n.title||'Family tree',people:n.people,unions:Array.isArray(n.unions)?n.unions:[],sample:false};norm();dlg.close();location.hash='tree';persist()}
     catch(err){$('#sMsg').textContent='That file is not a family tree backup from this page.'}};
@@ -465,8 +465,9 @@ route();
 $('#upDl').onclick=downloadData;$('#upDis').onclick=discard;
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(pub=>{
   PUB=pub;D=JSON.parse(JSON.stringify(pub));
-  const d=draft();
-  if(d&&EDIT&&(d.savedAt||0)>(pub.savedAt||0))D=d;          /* keep this browser's unpublished edits */
+  const d=draft(),same=x=>JSON.stringify([x.title,x.people,x.unions]);
+  if(d&&same(d)===same(pub))LS.set('ft-draft',null);       /* published copy already matches */
+  if(draft()&&EDIT&&(d.savedAt||0)>(pub.savedAt||0))D=d;          /* keep this browser's unpublished edits */
   else if(d&&(d.savedAt||0)<=(pub.savedAt||0))LS.set('ft-draft',null); /* already published */
   norm();LOADED=true;route();banner();
 }).catch(()=>{LOADED=true;D={title:'Family tree',people:[],unions:[]};
