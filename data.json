@@ -1,7 +1,7 @@
 {
  "title": "Family tree",
  "sample": false,
- "savedAt": 1797872468511,
+ "savedAt": 1798022128543,
  "people": [
   {
    "id": "p04kclm4",
@@ -113,69 +113,21 @@
    ],
    "first": "Charles",
    "middle": "Peter"
-  },
-  {
-   "id": "pegx1mhw",
-   "surname": "Davidson Egan",
-   "birthSurname": "",
-   "sex": "",
-   "born": {
-    "date": "15th February 2024",
-    "place": "Nottingham"
-   },
-   "died": {
-    "date": "",
-    "place": ""
-   },
-   "deceased": false,
-   "occupation": "Toe tapper",
-   "notes": "",
-   "photo": "",
-   "parents": [
-    "pgk72qpp",
-    "pdn4dcd5"
-   ],
-   "first": "Isaac",
-   "middle": "Elijah"
-  },
-  {
-   "id": "pqddwd5q",
-   "surname": "Davidson Egan",
-   "birthSurname": "",
-   "sex": "F",
-   "born": {
-    "date": "28th June 2026",
-    "place": "Nottingham"
-   },
-   "died": {
-    "date": "",
-    "place": ""
-   },
-   "deceased": false,
-   "occupation": "Wriggler",
-   "notes": "",
-   "photo": "",
-   "parents": [
-    "pgk72qpp",
-    "pdn4dcd5"
-   ],
-   "first": "Theodora",
-   "middle": "Lyse"
   }
  ],
  "unions": [
-  {
-   "a": "pgk72qpp",
-   "b": "pdn4dcd5",
-   "date": "",
-   "place": "",
-   "ended": false
-  },
   {
    "a": "p92nzm5c",
    "b": "p04kclm4",
    "date": "December 22nd 1990",
    "place": "Harrogate",
+   "ended": false
+  },
+  {
+   "a": "pdn4dcd5",
+   "b": "pgk72qpp",
+   "date": "2016",
+   "place": "",
    "ended": false
   }
  ]
